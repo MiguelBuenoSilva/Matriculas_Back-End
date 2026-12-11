@@ -1,0 +1,23 @@
+info:
+  name: Procurar Aluno por ID
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: http://localhost:8080/v1/api/alunos/4
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Miguel Bueno Silva",
+        "email": "mbuenosilva60@gmail.com"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

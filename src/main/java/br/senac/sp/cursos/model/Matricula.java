@@ -12,6 +12,7 @@ public class Matricula {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(name = "data_matricula", nullable = false)
     private LocalDate dataMatricula;
 
     @ManyToOne

@@ -12,10 +12,14 @@ public class Curso {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id ;
+    private Integer id;
 
     private String titulo;
+
+    @Column(name = "carga_horaria", nullable = false)
     private Integer cargaHoraria;
+
+    @Column(name = "atividade_curso", nullable = false)
     private Boolean ativo;
 
     @OneToMany(mappedBy = "cursos")

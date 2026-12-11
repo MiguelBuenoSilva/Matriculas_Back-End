@@ -1,0 +1,23 @@
+info:
+  name: Listar todos os Cursos por Carga Horaria menor
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: http://localhost:8080/v1/api/cursos/horario-menor?cargaHoraria=40
+  params:
+    - name: cargaHoraria
+      value: "40"
+      type: query
+  body:
+    type: json
+    data: ""
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

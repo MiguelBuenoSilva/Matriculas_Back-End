@@ -1,0 +1,23 @@
+info:
+  name: Cadastrar Alunos
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8080/v1/api/alunos
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Carolina Cristina Bueno",
+        "email": "carolinaCristinaBieno@gmail.com"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

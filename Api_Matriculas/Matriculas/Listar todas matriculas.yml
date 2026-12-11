@@ -1,0 +1,19 @@
+info:
+  name: Listar todas matriculas
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://localhost:8080/v1/api/matriculas
+  body:
+    type: json
+    data: ""
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

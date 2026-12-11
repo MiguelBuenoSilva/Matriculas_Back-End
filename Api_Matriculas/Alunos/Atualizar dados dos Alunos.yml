@@ -1,0 +1,24 @@
+info:
+  name: Atualizar dados dos Alunos
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: http://localhost:8080/v1/api/alunos
+  body:
+    type: json
+    data: |-
+      {
+        "id":5,
+        "nome": "Carolina Cristina Bueno",
+        "email": "carolinacristinabueno@gmail.com"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
