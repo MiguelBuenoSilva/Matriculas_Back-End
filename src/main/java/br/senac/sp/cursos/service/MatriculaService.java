@@ -1,23 +1,24 @@
 package br.senac.sp.cursos.service;
 
-import br.senac.sp.cursos.dto.response.MatriculaResponseDTO;
 import br.senac.sp.cursos.dto.request.MatriculaRequestDTO;
+import br.senac.sp.cursos.dto.response.MatriculaResponseDTO;
+import br.senac.sp.cursos.exceptions.ResourceNotFoundException;
 import br.senac.sp.cursos.model.Aluno;
 import br.senac.sp.cursos.model.Curso;
 import br.senac.sp.cursos.model.Matricula;
 import br.senac.sp.cursos.repository.AlunoRepository;
 import br.senac.sp.cursos.repository.CursoRepository;
 import br.senac.sp.cursos.repository.MatriculaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class MatriculaService {
-    private MatriculaRepository matriculaRepository;
-    private  AlunoRepository alunoRepository;
-    private  CursoRepository cursoRepository;
+
+    private final MatriculaRepository matriculaRepository;
+    private final AlunoRepository alunoRepository;
+    private final CursoRepository cursoRepository;
 
     public MatriculaService(MatriculaRepository matriculaRepository,
                             AlunoRepository alunoRepository,
@@ -27,60 +28,59 @@ public class MatriculaService {
         this.cursoRepository = cursoRepository;
     }
 
-    public MatriculaResponseDTO cadastrarMatricula(MatriculaRequestDTO matriculaRequestDTO) {
-        Aluno aluno = alunoRepository.findById(matriculaRequestDTO.aluno())
-                .orElseThrow(() -> new RuntimeException("Aluno não encontrado com ID: " + matriculaRequestDTO.aluno()));
+    public MatriculaResponseDTO cadastrarMatricula(MatriculaRequestDTO dto) {
+        Aluno aluno = alunoRepository.findById(dto.aluno())
+                .orElseThrow(() -> new ResourceNotFoundException("Aluno não encontrado com ID: " + dto.aluno()));
 
-        Curso curso = cursoRepository.findById(matriculaRequestDTO.curso())
-                .orElseThrow(() -> new RuntimeException("Curso não encontrado com ID: " + matriculaRequestDTO.curso()));
+        Curso curso = cursoRepository.findById(dto.curso())
+                .orElseThrow(() -> new ResourceNotFoundException("Curso não encontrado com ID: " + dto.curso()));
 
         Matricula matricula = new Matricula();
-        matricula.setDataMatricula(matriculaRequestDTO.dataMatricula());
+        matricula.setDataMatricula(dto.dataMatricula());
         matricula.setAlunos(aluno);
         matricula.setCursos(curso);
 
-        Matricula salva = matriculaRepository.save(matricula);
-        return new MatriculaResponseDTO(salva);
+        return new MatriculaResponseDTO(matriculaRepository.save(matricula));
     }
 
-    public List<MatriculaResponseDTO> listarTodasMatriculas() {
-        return matriculaRepository.findAll()
-                .stream()
-                .map(MatriculaResponseDTO::new)
-                .toList();
-    }
-
-    public Optional<MatriculaResponseDTO> buscarMatriculaPorId(int id) {
-        return matriculaRepository.findById(id)
+    public Page<MatriculaResponseDTO> listarTodasMatriculas(Pageable paginacao) {
+        return matriculaRepository.findAll(paginacao)
                 .map(MatriculaResponseDTO::new);
     }
 
-    public MatriculaResponseDTO atualizarMatricula(MatriculaRequestDTO matriculaRequestDTO) {
-        if (matriculaRequestDTO.id() == null || !matriculaRepository.existsById(matriculaRequestDTO.id())) {
-            return null;
+    public MatriculaResponseDTO buscarMatriculaPorId(int id) {
+        Matricula matricula = matriculaRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Matrícula não encontrada com ID: " + id));
+
+        return new MatriculaResponseDTO(matricula);
+    }
+
+    public MatriculaResponseDTO atualizarMatricula(MatriculaRequestDTO dto) {
+        if (dto.id() == null || !matriculaRepository.existsById(dto.id())) {
+            throw new ResourceNotFoundException("Matrícula não encontrada para atualização.");
         }
 
-        Aluno aluno = alunoRepository.findById(matriculaRequestDTO.aluno())
-                .orElseThrow(() -> new RuntimeException("Aluno não encontrado com ID: " + matriculaRequestDTO.aluno()));
+        Aluno aluno = alunoRepository.findById(dto.aluno())
+                .orElseThrow(() -> new ResourceNotFoundException("Aluno não encontrado com ID: " + dto.aluno()));
 
-        Curso curso = cursoRepository.findById(matriculaRequestDTO.curso())
-                .orElseThrow(() -> new RuntimeException("Curso não encontrado com ID: " + matriculaRequestDTO.curso()));
+        Curso curso = cursoRepository.findById(dto.curso())
+                .orElseThrow(() -> new ResourceNotFoundException("Curso não encontrado com ID: " + dto.curso()));
 
         Matricula matricula = new Matricula();
-        matricula.setId(matriculaRequestDTO.id());
-        matricula.setDataMatricula(matriculaRequestDTO.dataMatricula());
+        matricula.setId(dto.id());
+        matricula.setDataMatricula(dto.dataMatricula());
         matricula.setAlunos(aluno);
         matricula.setCursos(curso);
 
-        Matricula atualizada = matriculaRepository.save(matricula);
-        return new MatriculaResponseDTO(atualizada);
+        return new MatriculaResponseDTO(matriculaRepository.save(matricula));
     }
 
     public boolean excluirMatriculaPorId(int id) {
-        if (matriculaRepository.existsById(id)) {
-            matriculaRepository.deleteById(id);
-            return true;
+        if (!matriculaRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Matrícula não encontrada com ID: " + id);
         }
-        return false;
+
+        matriculaRepository.deleteById(id);
+        return true;
     }
 }
