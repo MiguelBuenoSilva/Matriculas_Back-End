@@ -1,11 +1,13 @@
 package br.senac.sp.cursos.service;
 
+import br.senac.sp.cursos.exceptions.ResourceNotFoundException;
 import br.senac.sp.cursos.model.Aluno;
 import br.senac.sp.cursos.repository.AlunoRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class AlunoService {
@@ -14,48 +16,39 @@ public class AlunoService {
 
     public AlunoService(AlunoRepository alunoRepository) {
         this.alunoRepository = alunoRepository;
-
     }
 
     public Aluno cadastrarAlunos(Aluno aluno) {
-
         return alunoRepository.save(aluno);
     }
 
-    public List<Aluno> listarTodosAlunos() {
-
-        return alunoRepository.findAll();
+    public Page<Aluno> listarTodosAlunos(Pageable paginacao) {
+        return alunoRepository.findAll(paginacao);
     }
 
-    public Optional<Aluno> buscarAlunosPorId(int id) {
-        return alunoRepository.findById(id);
+    public Aluno buscarAlunosPorId(int id) {
+        return alunoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Aluno não encontrado com ID: " + id));
     }
 
     public boolean excluirAlunosPorId(int id) {
-
-        Optional<Aluno> alunoExcluir = alunoRepository.findById(id);
-
-        if (alunoExcluir.isPresent()) {
-            alunoRepository.deleteById(id);
-            return true;
+        if (!alunoRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Aluno não encontrado com ID: " + id);
         }
-        return false;
+
+        alunoRepository.deleteById(id);
+        return true;
     }
 
     public Aluno atualizarAlunos(Aluno novoAluno) {
-
-        Optional<Aluno> alunoAtual = alunoRepository.findById(novoAluno.getId());
-
-        if (alunoAtual.isPresent()) {
-            return alunoRepository.save(novoAluno);
+        if (novoAluno.getId() == null || !alunoRepository.existsById(novoAluno.getId())) {
+            throw new ResourceNotFoundException("Aluno não encontrado para atualização.");
         }
 
-        return null;
+        return alunoRepository.save(novoAluno);
     }
 
     public List<Aluno> findByNomeStartingWithIgnoreCase(String nome) {
         return alunoRepository.findByNomeStartingWithIgnoreCase(nome);
     }
-
-
 }
